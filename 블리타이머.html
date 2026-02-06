@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>두근두근 타운</title>
+
+<style>
+:root{
+  --bg:#fff3f6;
+  --card:#ffffff;
+  --text:#222;
+  --accent:#ff8fb1;
+  --accent2:#7dd3c7;
+}
+body.dark{
+  --bg:#1e1e1e;
+  --card:#2a2a2a;
+  --text:#f2f2f2;
+  --accent:#ff7aa2;
+  --accent2:#6dd0c4;
+}
+body{
+  margin:0;
+  font-family: Pretendard, Arial, sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  display:flex;
+  justify-content:center;
+}
+.container{
+  width:100%;
+  max-width:420px;
+  padding:20px 16px 40px;
+}
+h1{text-align:center;margin:10px 0 20px;}
+.card{
+  background:var(--card);
+  border-radius:18px;
+  padding:16px;
+  margin-bottom:16px;
+  box-shadow:0 8px 20px rgba(0,0,0,.08);
+}
+.timer{
+  font-size:32px;
+  text-align:center;
+  margin:10px 0;
+}
+.btns{
+  display:flex;
+  gap:8px;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+button{
+  border:none;
+  border-radius:12px;
+  padding:10px 14px;
+  cursor:pointer;
+  background:var(--accent2);
+  box-shadow:0 4px 0 rgba(0,0,0,.25);
+}
+button.accent{background:var(--accent);}
+button:active{transform:translateY(2px);box-shadow:none;}
+.top{
+  display:flex;
+  gap:8px;
+  margin-bottom:12px;
+}
+.top button{flex:1;}
+.footer{
+  text-align:center;
+  font-size:12px;
+  opacity:.6;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+<h1>🍄 두근두근 타운 🌱</h1>
+
+<div class="top">
+  <button onclick="toggleDark()">🌙 다크모드</button>
+  <button onclick="changeBg()">🎨 배경</button>
+</div>
+
+<div class="card">
+  <h3>🍄 버섯 타이머</h3>
+  <div class="timer" id="t1">00:00</div>
+  <div class="btns">
+    <button onclick="add('t1',30)">+30분</button>
+    <button onclick="add('t1',60)">+1시간</button>
+    <button class="accent" onclick="input('t1')">직접입력</button>
+  </div>
+</div>
+
+<div class="card">
+  <h3>🌱 씨앗 타이머</h3>
+  <div class="timer" id="t2">00:00</div>
+  <div class="btns">
+    <button onclick="add('t2',30)">+30분</button>
+    <button onclick="add('t2',60)">+1시간</button>
+    <button class="accent" onclick="input('t2')">직접입력</button>
+  </div>
+</div>
+
+<div class="card">
+  <h3>🎁 최신 쿠폰</h3>
+  <ul>
+    <li>DDTOWN-LOVE</li>
+    <li>MUSHROOM-2026</li>
+    <li>GARDEN-HAPPY</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h3>🎮 미니게임</h3>
+  <p>🍄 버튼을 눌러 점수 올리기</p>
+  <div class="btns">
+    <button class="accent" onclick="game()">🍄 클릭</button>
+    <span id="score">0</span>
+  </div>
+</div>
+
+<div class="footer">PC · 모바일 공용 / 파일 하나</div>
+</div>
+
+<script>
+let bg=0;
+const bgs=["#fff3f6","#f3fff9","#fdf6ff"];
+function changeBg(){
+  bg=(bg+1)%bgs.length;
+  document.body.style.background=bgs[bg];
+  click();
+}
+function toggleDark(){
+  document.body.classList.toggle("dark");
+  click();
+}
+
+const timers={t1:0,t2:0};
+function add(id,m){
+  timers[id]+=m*60; click();
+}
+function input(id){
+  const v=prompt("분 입력");
+  if(!v) return;
+  timers[id]+=parseInt(v)*60; click();
+}
+setInterval(()=>{
+  for(const k in timers){
+    if(timers[k]>0){
+      timers[k]--;
+      if(timers[k]==0) alarm();
+    }
+    document.getElementById(k).innerText=format(timers[k]);
+  }
+},1000);
+function format(s){
+  return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+}
+
+let score=0;
+function game(){
+  score++; document.getElementById("score").innerText=score; click();
+}
+
+// 🔊 사운드 (절대 안 깨짐)
+const ctx=new (window.AudioContext||window.webkitAudioContext)();
+function click(){
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.type="square"; o.frequency.value=800; g.gain.value=0.1;
+  o.connect(g); g.connect(ctx.destination);
+  o.start(); o.stop(ctx.currentTime+0.1);
+}
+function alarm(){
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.frequency.value=440; g.gain.value=0.2;
+  o.connect(g); g.connect(ctx.destination);
+  o.start(); o.stop(ctx.currentTime+1.6);
+}
+</script>
+</body>
+</html>
